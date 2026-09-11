@@ -121,10 +121,12 @@ python -m pytest -q
 NaN拒否、無効な再解析要求、パックのハッシュ整合性、macOS上の4タブ起動を検証します。
 画面がないLinux環境ではGUIテストは明示的にskipします。
 
+初版の検証範囲と簡易ベンチマークは [VALIDATION.md](VALIDATION.md) を参照してください。
+Intel・Apple SiliconのmacOS 15でGUIを含むテストを実行済みです。
+
 ## 使用した部品と参照先
 
-NumPy・SciPy・Matplotlib・SoundFileを組み合わせた実装です。既存コード検索で
-即転用できるアーカイブは確認できなかったため、見つけたふりで流用元を記載しません。
+NumPy・SciPy・Matplotlib・SoundFileを組み合わせた実装です。
 
 - [SoundFile公式ドキュメント](https://python-soundfile.readthedocs.io/en/latest/) — 音源の読み取りとブロック処理
 - [SciPy STFT](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html) — 窓と時刻・周波数の定義
