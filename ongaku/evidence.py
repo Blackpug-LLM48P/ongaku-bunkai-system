@@ -181,11 +181,16 @@ def export_pack(result: Result, output_dir: str | Path, question: str = "") -> t
                                   "sha256": hashlib.sha256(content).hexdigest()})
     (target/"manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     archive = target.with_suffix(".zip")
-    temporary_zip = archive.with_suffix(".zip.partial")
-    with zipfile.ZipFile(temporary_zip, "x", compression=zipfile.ZIP_DEFLATED) as z:
-        for p in sorted(target.iterdir()):
-            if p != incomplete:
-                z.write(p, p.name)
-    os.replace(temporary_zip, archive)
+    # Keep the ZIP owner-only, matching the private evidence folder.
+    descriptor, temporary_zip = tempfile.mkstemp(prefix=archive.name + "-", suffix=".partial", dir=parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream, zipfile.ZipFile(
+                stream, "w", compression=zipfile.ZIP_DEFLATED) as z:
+            for p in sorted(target.iterdir()):
+                if p != incomplete:
+                    z.write(p, p.name)
+        os.replace(temporary_zip, archive)
+    finally:
+        Path(temporary_zip).unlink(missing_ok=True)
     incomplete.unlink()
     return target, archive

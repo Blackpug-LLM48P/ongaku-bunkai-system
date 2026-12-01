@@ -147,6 +147,7 @@ def test_export_and_manifest_and_no_recipe(make_audio, tmp_path):
     folder, archive = export_pack(result, tmp_path, "この区間を説明して")
     folder2, archive2 = export_pack(result, tmp_path)
     assert folder != folder2 and archive != archive2
+    assert archive.stat().st_mode & 0o077 == 0
     assert not (folder/"INCOMPLETE.txt").exists()
     e = json.loads((folder/"analysis.json").read_text(encoding="utf-8"))
     assert e == result.evidence
